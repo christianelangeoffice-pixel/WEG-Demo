@@ -30,6 +30,7 @@
     * { box-sizing: border-box; }
     .demo-banner { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px clamp(16px, 3vw, 36px); color: #fff; background: #8a3d12; border-bottom: 2px solid #f1bd76; font-size: 11px; line-height: 1.45; }
     .demo-banner strong { letter-spacing: .04em; white-space: nowrap; }
+    .demo-banner .mobile-demo-break { display: none; }
     body { margin: 0; min-width: 320px; background: var(--canvas); }
     button { font: inherit; }
     .app { min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0, 1fr); }
@@ -340,10 +341,111 @@
       .placeholder { font-size: 8px; padding: 2px 5px; }
       .top-actions { gap: 6px; }
     }
+      @media (max-width: 1050px) {
+      .topbar { height: auto; min-height: 72px; flex-wrap: wrap; gap: 8px; padding: 10px 24px; }
+      .crumb { flex: 1 1 190px; min-width: 0; }
+      .crumb strong { overflow-wrap: anywhere; }
+      .dashboard-tiles, .document-shortcuts, .overview-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .owner-overview, .owner-lower { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .owners-table-wrap { overflow: visible; }
+      .owners-table-wrap table, .owners-table-wrap thead, .owners-table-wrap tbody { display: block; width: 100%; }
+      .owners-table-wrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+      .owners-table-wrap tbody { display: grid; gap: 10px; padding: 10px; }
+      .owners-table-wrap tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+      .owners-table-wrap td { display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: 4px; padding: 4px; border: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+      .owners-table-wrap td::before { color: #8795a1; font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+      .dashboard-owner-table td:nth-child(1)::before { content: "Einheit"; }
+      .dashboard-owner-table td:nth-child(2)::before { content: "Eigentümer"; }
+      .dashboard-owner-table td:nth-child(3)::before { content: "MEA"; }
+      .dashboard-owner-table td:nth-child(4)::before { content: "Anteil"; }
+      .dashboard-owner-table td:nth-child(5)::before { content: ""; }
+      .owners-table-wrap:not(:has(.dashboard-owner-table)) td:nth-child(1)::before { content: "Wohnung"; }
+      .owners-table-wrap:not(:has(.dashboard-owner-table)) td:nth-child(2)::before { content: "Eigentümer"; }
+      .owners-table-wrap:not(:has(.dashboard-owner-table)) td:nth-child(3)::before { content: "MEA"; }
+      .owners-table-wrap:not(:has(.dashboard-owner-table)) td:nth-child(4)::before { content: "Verteilungsanteil"; }
+      .owners-table-wrap:not(:has(.dashboard-owner-table)) td:nth-child(5)::before { content: "Prüfstatus"; }
+      .owners-table-wrap td:nth-child(5) { justify-content: flex-end; }
+    }
+    @media (max-width: 720px) {
+      html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+      .app { display: block; width: 100%; min-width: 0; overflow-x: clip; }
+      .main, .content, .view { width: 100%; max-width: 100vw; min-width: 0; }
+      .topbar { display: flex; flex-direction: column; align-items: stretch; gap: 8px; height: auto; min-height: 60px; padding: 10px 14px; }
+      .crumb { width: 100%; flex: 1 1 auto; flex-wrap: wrap; gap: 5px; font-size: 12px; line-height: 1.4; }
+      .crumb strong { min-width: 0; overflow-wrap: anywhere; }
+      .top-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+      .year-select { flex: 1 1 140px; width: auto; max-width: 220px; min-height: 44px; height: 44px; padding: 0 10px; font-size: 12px; }
+      .icon-button { flex: 0 0 44px; width: 44px; height: 44px; }
+      .content { width: 100%; max-width: 100vw; min-width: 0; padding: 20px 14px 32px; }
+      .content > * { max-width: 100%; }
+      .stats { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .dashboard-tiles, .document-shortcuts, .finance-hub-grid, .overview-kpis, .three-col { grid-template-columns: minmax(0, 1fr); }
+      .button { min-height: 44px; padding: 8px 14px; }
+      .nav-button { min-height: 44px; font-size: 13px; }
+      .nav-submenu .nav-button { min-height: 44px; font-size: 12px; }
+      .subtle-link { min-width: 44px; min-height: 44px; padding: 8px; }
+      .annual-unit-item .button { min-height: 44px; }
+      .annual-year-input { min-height: 44px; }
+      .process-step { grid-template-columns: 24px minmax(0, 1fr); align-items: start; gap: 8px; padding: 11px 10px; }
+      .process-step .tag { grid-column: 2; justify-self: start; white-space: normal; font-size: 10px; }
+      .process-step-label { font-size: 12px; line-height: 1.5; }
+      .section-row { align-items: flex-start; }
+      h1 { font-size: clamp(24px, 6.5vw, 29px); overflow-wrap: anywhere; line-height: 1.22; }
+      h2 { font-size: 16px; line-height: 1.35; }
+      .subtitle { font-size: 14px; line-height: 1.55; }
+      .notice { font-size: 13px; line-height: 1.55; }
+      .card-caption { font-size: 12px; line-height: 1.55; }
+      .stat-head { font-size: 12px; }
+      .stat-value { font-size: 22px; }
+      .stat-foot, .balance-meta { font-size: 11px; }
+      .action-title { font-size: 14px; }
+      .action-description, .annual-period-copy, .annual-option-description { font-size: 12px; line-height: 1.5; }
+      .annual-launch-title { font-size: 16px; line-height: 1.35; }
+      .annual-launch-description { font-size: 12px; line-height: 1.55; }
+      .annual-controls { padding: 15px; }
+      .annual-audit-name { font-size: 11px; }
+      .annual-audit-detail { font-size: 11px; }
+      .chart { width: 100%; max-width: 100%; height: 145px; }
+      .chart text { font: 16px Inter, system-ui, sans-serif; }
+      .footer-note { font-size: 11px; }
+    }
+    @media (max-width: 390px) {
+      .stats { grid-template-columns: minmax(0, 1fr); }
+      .topbar { padding-right: 12px; padding-left: 12px; }
+      .top-actions { gap: 6px; }
+      .content { padding-right: 12px; padding-left: 12px; }
+      .card-pad { padding: 14px; }
+      .placeholder { font-size: 9px; padding: 3px 6px; }
+    }
+      @media (max-width: 900px) {
+      .owners-table-wrap .dashboard-owner-table td { width: auto; }
+      .owners-table-wrap td { width: auto; }
+    }
+    @media (max-width: 720px) {
+      .demo-banner { align-items: flex-start; min-width: 0; }
+      .demo-banner strong { white-space: normal; overflow-wrap: anywhere; }
+      .demo-banner span { flex: 1 1 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+      .welcome > div, .page-intro > div { width: 100%; max-width: 100%; min-width: 0; }
+      .welcome h1, .page-intro h1 { display: block; width: 100%; max-width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+      .notice { min-width: 0; }
+      .notice > div { flex: 1 1 auto; width: calc(100% - 25px); max-width: calc(100% - 25px); min-width: 0; overflow-wrap: anywhere; }
+      .owners-table-wrap td, .owners-table-wrap td strong { overflow-wrap: anywhere; }
+      .content, .welcome, .page-intro, .notice { width: 100%; min-width: 0; }
+      .demo-banner { display: block; width: 100%; }
+      .demo-banner { width: 100vw; max-width: 100vw; padding: 6px 12px; font-size: 10px; line-height: 1.35; }
+      .demo-banner strong { margin-bottom: 2px; font-size: 10px; line-height: 1.3; letter-spacing: .02em; }
+      .demo-banner .mobile-demo-break { display: block; }
+      .demo-banner span { font-size: 10px; line-height: 1.35; }
+      .demo-banner strong, .demo-banner span { display: block; width: 100%; max-width: 100%; white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+      .welcome h1, .page-intro h1 { width: 100%; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+      .notice > div { width: 100%; max-width: 100%; min-width: 0; }
+    }
   </style>
 </head>
 <body>
-  <div class="demo-banner" role="note"><strong>PRÄSENTATIONS-DEMO – FIKTIVE DATEN</strong><span>Alle Finanzwerte sind reine Platzhalter. 0,00 € ist weder ein tatsächlicher Kontostand noch ein echtes Abrechnungsergebnis. Es gibt keine echten Buchungen oder Berechnungen.</span></div>
+  <div class="demo-banner" role="note"><strong>PRÄSENTATIONS-DEMO – FIKTIVE DATEN</strong><span>Alle Finanzwerte sind reine Platzhalter.<br class="mobile-demo-break"> 0,00 € ist weder ein tatsächlicher Kontostand<br class="mobile-demo-break"> noch ein echtes Abrechnungsergebnis.<br class="mobile-demo-break"> Es gibt keine echten Buchungen oder Berechnungen.</span></div>
   <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
     <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5.5L12 2l8 3.5V21M2 21h20M8 8h1m6 0h1M8 12h1m6 0h1M8 16h1m6 0h1M11 21v-3h2v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="3" width="8" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="10" width="8" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
