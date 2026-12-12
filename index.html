@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d49">
+  <title>Präsentations-Demo · Muster-WEG</title>
+  <style>
+    :root {
+      --navy: #102d49;
+      --navy-2: #1a4260;
+      --petrol: #138b86;
+      --petrol-dark: #0d706d;
+      --ink: #20364a;
+      --muted: #748496;
+      --line: #e3eaf0;
+      --paper: #ffffff;
+      --canvas: #f3f6f9;
+      --soft-blue: #eaf1f7;
+      --soft-teal: #e8f5f3;
+      --amber: #94651a;
+      --soft-amber: #fff6e5;
+      --shadow: 0 8px 28px rgba(20, 45, 70, .055);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    .demo-banner { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px clamp(16px, 3vw, 36px); color: #fff; background: #8a3d12; border-bottom: 2px solid #f1bd76; font-size: 11px; line-height: 1.45; }
+    .demo-banner strong { letter-spacing: .04em; white-space: nowrap; }
+    body { margin: 0; min-width: 320px; background: var(--canvas); }
+    button { font: inherit; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0, 1fr); }
+    .sidebar { background: var(--navy); color: #d7e2ec; padding: 25px 15px 19px; display: flex; flex-direction: column; gap: 21px; overflow-y: auto; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px; }
+    .brand-mark { width: 39px; height: 39px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(145deg, #35b4a8, #117f7b); color: white; box-shadow: 0 6px 16px rgba(0,0,0,.17); }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { color: #fff; font-weight: 700; letter-spacing: -.02em; font-size: 14px; }
+    .brand-sub { color: #91a9bc; font-size: 11px; margin-top: 3px; }
+    .nav-label { text-transform: uppercase; letter-spacing: .11em; font-size: 10px; font-weight: 700; color: #809aaf; padding: 0 11px; margin: 0 0 8px; }
+    .nav { display: grid; gap: 4px; }
+    .nav-button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 9px; background: transparent; color: #bdccda; text-align: left; cursor: pointer; font-size: 13px; transition: .18s ease; }
+    .nav-button:hover { background: rgba(255,255,255,.075); color: #fff; }
+    .nav-button[aria-current="page"] { background: #214664; color: #fff; box-shadow: inset 3px 0 #42b9ac; }
+    .nav-button svg { width: 18px; height: 18px; opacity: .9; flex: 0 0 auto; }
+    .nav-group { display: grid; gap: 2px; }
+    .nav-parent { padding-right: 9px; }
+    .nav-parent .chevron { width: 13px; height: 13px; margin-left: auto; transition: transform .18s ease; }
+    .nav-parent[aria-expanded="true"] .chevron { transform: rotate(90deg); }
+    .nav-submenu { display: none; gap: 2px; margin: 1px 0 5px 14px; padding-left: 8px; border-left: 1px solid rgba(201,218,231,.2); }
+    .nav-parent[aria-expanded="true"] + .nav-submenu { display: grid; }
+    .nav-submenu .nav-button { min-height: 32px; padding: 8px 9px; gap: 9px; color: #aebfcd; font-size: 11px; border-radius: 7px; }
+    .nav-submenu .nav-button svg { width: 15px; height: 15px; }
+    .nav-submenu .nav-button[aria-current="page"] { background: #214664; color: #fff; box-shadow: inset 2px 0 #42b9ac; }
+    .nav-submenu .nav-parent[aria-expanded="true"] + .nav-submenu { margin-bottom: 4px; }
+    .nav-unit-label { line-height: 1.35; }
+    .nav-badge { margin-left: auto; padding: 3px 6px; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; color: #9db0bf; font-size: 8px; white-space: nowrap; }
+    .nav-parent .nav-badge { margin-left: auto; }
+    .nav-unavailable { cursor: not-allowed; color: #788fa2 !important; }
+    .nav-unavailable:hover { background: transparent; color: #788fa2 !important; }
+    .nav-unavailable .nav-badge { color: #90a4b4; background: rgba(255,255,255,.05); }
+    .nav-divider { height: 1px; margin: 10px 8px; background: rgba(255,255,255,.12); }
+    .sidebar-spacer { flex: 1; }
+    .property-switch { margin: 0 4px; padding: 13px; border: 1px solid rgba(255,255,255,.13); border-radius: 11px; background: rgba(255,255,255,.055); }
+    .property-switch small { color: #91a9bc; display: block; font-size: 10px; margin-bottom: 7px; }
+    .property-switch strong { display: block; color: white; font-size: 12px; line-height: 1.45; }
+    .property-switch span { display: block; color: #a8bdce; font-size: 10px; margin-top: 5px; }
+    .profile { border-top: 1px solid rgba(255,255,255,.13); padding: 17px 7px 0; display: flex; gap: 10px; align-items: center; }
+    .avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #d9eeec; color: var(--petrol-dark); font-weight: 700; font-size: 11px; }
+    .profile strong { display: block; color: #f3f7fa; font-size: 11px; }
+    .profile span { display: block; color: #91a9bc; font-size: 10px; margin-top: 3px; }
+    .main { min-width: 0; }
+    .topbar { height: 72px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 4vw, 58px); }
+    .crumb { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+    .crumb strong { color: var(--ink); font-weight: 600; }
+    .top-actions { display: flex; gap: 11px; align-items: center; }
+    .year-select, .icon-button { border: 1px solid var(--line); background: white; color: var(--ink); border-radius: 8px; height: 36px; }
+    .year-select { padding: 0 11px; font-size: 11px; font-weight: 600; }
+    .icon-button { width: 36px; display: grid; place-items: center; color: #64778a; }
+    .icon-button svg { width: 17px; height: 17px; }
+    .content { max-width: 1450px; margin: 0 auto; padding: 30px clamp(20px, 4vw, 58px) 50px; }
+    .view { display: none; animation: appear .2s ease; }
+    .view.active { display: block; }
+    @keyframes appear { from { opacity: .55; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+    .welcome { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .eyebrow { color: var(--petrol-dark); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; margin: 0 0 8px; }
+    .owner-greeting { color: var(--petrol-dark); font-size: 13px; font-weight: 650; letter-spacing: -.01em; margin: 0 0 8px; }
+    h1 { margin: 0; color: var(--navy); font-size: clamp(25px, 3vw, 32px); letter-spacing: -.045em; line-height: 1.18; }
+    .subtitle { color: var(--muted); margin: 8px 0 0; font-size: 13px; line-height: 1.55; }
+    .welcome-actions { display: flex; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+    .button { border: 1px solid var(--line); border-radius: 8px; min-height: 38px; padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink); background: white; cursor: pointer; font-weight: 600; font-size: 11px; transition: .18s ease; }
+    .button:hover { border-color: #b5c9d8; transform: translateY(-1px); }
+    .button.primary { color: white; border-color: var(--navy); background: var(--navy); }
+    .button.primary:hover { background: var(--navy-2); }
+    .button svg { width: 15px; height: 15px; }
+    .notice { border: 1px solid #f0dcad; background: var(--soft-amber); color: #72531e; border-radius: 9px; padding: 10px 13px; display: flex; align-items: flex-start; gap: 9px; font-size: 11px; line-height: 1.5; margin-bottom: 19px; }
+    .notice svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 1px; }
+    .notice strong { font-weight: 700; }
+    .grid { display: grid; gap: 15px; }
+    .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 17px; }
+    .dashboard-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 17px; }
+    .card { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: var(--shadow); min-width: 0; }
+    .action-tile { width: 100%; min-height: 90px; padding: 16px 17px; display: flex; align-items: center; gap: 13px; border: 1px solid var(--line); color: var(--ink); font: inherit; text-align: left; }
+    button.action-tile { cursor: pointer; transition: .18s ease; }
+    button.action-tile:hover { border-color: #b5c9d8; transform: translateY(-1px); box-shadow: 0 11px 30px rgba(20,45,70,.09); }
+    .action-icon { width: 39px; height: 39px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 11px; color: var(--navy-2); background: var(--soft-blue); }
+    .action-icon.teal { color: var(--petrol-dark); background: var(--soft-teal); }
+    .action-icon svg { width: 19px; height: 19px; }
+    .action-copy { display: grid; min-width: 0; gap: 5px; }
+    .action-title { color: var(--navy); font-size: 13px; font-weight: 700; letter-spacing: -.015em; }
+    .action-description { color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .action-arrow { width: 16px; height: 16px; flex: 0 0 auto; margin-left: auto; color: #8294a4; }
+    .balance-tile .action-copy { gap: 3px; }
+    .balance-value { color: var(--navy); font-size: 20px; font-weight: 700; letter-spacing: -.035em; }
+    .balance-meta { color: #8a97a3; font-size: 9px; }
+    .finance-hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 17px; }
+    .finance-hub-card { padding: 15px 16px; }
+    .finance-hub-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+    .finance-hub-heading h3 { margin: 0; color: var(--navy); font-size: 12px; letter-spacing: -.01em; }
+    .finance-hub-icon { width: 29px; height: 29px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 8px; color: var(--navy-2); background: var(--soft-blue); }
+    .finance-hub-icon svg { width: 15px; height: 15px; }
+    .finance-hub-card p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .finance-hub-card .tag { margin-top: 10px; }
+    .document-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 26px; }
+    .document-shortcut { width: 100%; min-height: 112px; padding: 17px; display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: .18s ease; }
+    .document-shortcut:hover { border-color: #b5c9d8; transform: translateY(-1px); box-shadow: 0 11px 30px rgba(20,45,70,.09); }
+    .document-shortcut-icon { width: 36px; height: 36px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 10px; color: var(--petrol-dark); background: var(--soft-teal); }
+    .document-shortcut-icon svg { width: 18px; height: 18px; }
+    .document-shortcut-copy { display: grid; min-width: 0; gap: 6px; }
+    .document-shortcut-title { color: var(--navy); font-size: 12px; font-weight: 700; line-height: 1.4; }
+    .document-shortcut-subtitle { color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .annual-launch { width: 100%; min-height: 116px; margin-bottom: 17px; padding: 21px 23px; display: flex; align-items: center; gap: 16px; border: 1px solid #c6e4df; border-left: 4px solid var(--petrol); color: var(--ink); background: linear-gradient(110deg, #fff 0%, #f4fbfa 100%); text-align: left; cursor: pointer; transition: .18s ease; }
+    .annual-launch:hover { border-color: #8dc9c0; box-shadow: 0 12px 30px rgba(18, 94, 91, .11); transform: translateY(-1px); }
+    .annual-launch-icon { width: 48px; height: 48px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 13px; color: var(--petrol-dark); background: var(--soft-teal); }
+    .annual-launch-icon svg { width: 23px; height: 23px; }
+    .annual-launch-copy { display: grid; gap: 6px; min-width: 0; }
+    .annual-launch-title { color: var(--navy); font-size: 15px; font-weight: 750; }
+    .annual-launch-description { max-width: 700px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .annual-launch-cta { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; color: var(--petrol-dark); font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .annual-launch-cta svg { width: 16px; height: 16px; }
+    .annual-create-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; align-items: start; }
+    .annual-option { padding: 19px; }
+    .annual-option-heading { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 9px; }
+    .annual-option-heading h2 { margin-top: 2px; }
+    .annual-option-icon { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 9px; color: var(--petrol-dark); background: var(--soft-teal); }
+    .annual-option-icon svg { width: 17px; height: 17px; }
+    .annual-option-description { margin: 0 0 14px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .annual-content-list { display: grid; gap: 0; margin: 0 0 14px; padding: 0; list-style: none; }
+    .annual-content-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); color: #536779; font-size: 10px; }
+    .annual-content-list li:last-child { border-bottom: 0; }
+    .annual-unit-list { display: grid; gap: 8px; }
+    .annual-unit-item { display: flex; align-items: center; gap: 11px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .annual-unit-copy { display: grid; gap: 3px; min-width: 0; }
+    .annual-unit-copy strong { color: var(--navy); font-size: 10px; }
+    .annual-unit-copy span { color: var(--muted); font-size: 9px; }
+    .annual-unit-item .button { min-height: 30px; margin-left: auto; padding: 0 9px; font-size: 9px; white-space: nowrap; }
+    .annual-process-note { margin-top: 14px; padding: 11px 12px; border-radius: 8px; background: var(--soft-blue); color: #536b80; font-size: 10px; line-height: 1.55; }
+    .process-phases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-bottom: 15px; }
+    .process-phase { padding: 17px 18px; }
+    .process-phase-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .process-phase-heading h2 { margin: 0; }
+    .process-phase-heading .eyebrow { margin-bottom: 5px; }
+    .process-step-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+    .process-step { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .process-step-number { width: 23px; height: 23px; display: grid; place-items: center; border-radius: 7px; color: var(--navy-2); background: var(--soft-blue); font-size: 10px; font-weight: 700; }
+    .process-step-label { color: #40596e; font-size: 10px; font-weight: 600; line-height: 1.45; }
+    .process-demo-note { margin: 0 0 15px; }
+    .annual-controls { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 15px; padding: 16px 18px; }
+    .annual-year-field { display: grid; gap: 6px; min-width: 190px; }
+    .annual-year-field label { color: var(--navy); font-size: 10px; font-weight: 700; }
+    .annual-year-input { width: 150px; min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: #fff; font: inherit; font-size: 12px; }
+    .annual-period-copy { margin: 0 0 2px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .annual-audit-card { margin-bottom: 15px; padding: 18px; }
+    .annual-audit-summary { margin: 0 0 12px; padding: 11px 12px; border: 1px solid #f0dcad; border-radius: 8px; color: #72531e; background: var(--soft-amber); font-size: 10px; line-height: 1.55; }
+    .annual-audit-list { display: grid; gap: 7px; }
+    .annual-audit-row { display: grid; grid-template-columns: minmax(150px, .75fr) minmax(0, 1.8fr) auto; align-items: center; gap: 12px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .annual-audit-name { color: var(--navy); font-size: 10px; font-weight: 700; }
+    .annual-audit-detail { color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .annual-audit-status { display: inline-flex; padding: 4px 7px; border-radius: 6px; color: #805a20; background: var(--soft-amber); font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .annual-output-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+    .button:disabled { cursor: not-allowed; opacity: .58; transform: none; box-shadow: none; }
+    .stat { padding: 17px 18px 16px; position: relative; overflow: hidden; }
+    .stat-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; color: #687d90; font-size: 11px; font-weight: 600; }
+    .stat-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--soft-blue); color: var(--navy-2); }
+    .stat-icon.teal { background: var(--soft-teal); color: var(--petrol-dark); }
+    .stat-icon.amber { background: var(--soft-amber); color: var(--amber); }
+    .stat-icon svg { width: 16px; height: 16px; }
+    .stat-value { color: var(--navy); font-size: 24px; font-weight: 700; letter-spacing: -.045em; margin-top: 13px; }
+    .stat-foot { display: flex; align-items: center; gap: 5px; color: #96a3af; font-size: 10px; margin-top: 7px; }
+    .placeholder { display: inline-flex; align-items: center; border: 1px solid #e8edf1; background: #f5f7f9; color: #7d8b99; font-size: 9px; font-weight: 600; letter-spacing: .01em; border-radius: 20px; padding: 3px 7px; white-space: nowrap; }
+    .card-pad { padding: 19px 20px; }
+    .card-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    h2 { margin: 0; color: var(--navy); font-size: 15px; letter-spacing: -.02em; }
+    .card-caption { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .subtle-link { border: 0; padding: 3px 0; color: var(--petrol-dark); background: none; font-size: 10px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .chart-legend { display: flex; gap: 15px; align-items: center; margin: 2px 0 8px; color: #718192; font-size: 10px; }
+    .legend-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: var(--petrol); }
+    .legend-dot.navy { background: #7c94a8; }
+    .chart { height: 170px; width: 100%; display: block; }
+    .chart text { font: 9px Inter, system-ui, sans-serif; fill: #90a0ad; }
+    .chart .gridline { stroke: #e9eef2; stroke-width: 1; }
+    .chart .axis { stroke: #cdd8e0; stroke-width: 1; }
+    .chart .placeholder-line { stroke: #71b9b0; stroke-width: 2; stroke-dasharray: 5 5; }
+    .chart-empty { position: relative; }
+    .chart-empty .chart { opacity: .78; }
+    .chart-note { margin-top: 2px; padding: 9px 11px; border-radius: 7px; background: #f6f8fa; color: #778797; font-size: 10px; line-height: 1.45; }
+    .status-list { display: grid; gap: 0; }
+    .status-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid #edf1f4; }
+    .status-item:last-child { border-bottom: 0; }
+    .status-icon { width: 27px; height: 27px; display: grid; place-items: center; background: #f0f4f7; border-radius: 8px; color: #678094; }
+    .status-icon svg { width: 14px; height: 14px; }
+    .status-copy strong { display: block; color: #334a5f; font-size: 10px; font-weight: 650; }
+    .status-copy span { display: block; color: #94a1ad; font-size: 9px; margin-top: 3px; }
+    .tag { display: inline-flex; align-items: center; gap: 5px; border-radius: 20px; padding: 4px 7px; background: #f2f4f6; color: #718191; font-size: 9px; font-weight: 600; white-space: nowrap; }
+    .tag .dot { width: 5px; height: 5px; background: #a5b1bb; border-radius: 50%; }
+    .tag.teal { color: #267871; background: #ebf6f4; }
+    .tag.teal .dot { background: #48a79e; }
+    .section-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 25px 0 12px; }
+    .section-row h2 { font-size: 15px; }
+    .section-row p { color: var(--muted); margin: 5px 0 0; font-size: 10px; }
+    .owners-table-wrap { overflow-x: auto; }
+    .dashboard-owner-table th:nth-child(1), .dashboard-owner-table td:nth-child(1) { width: 12%; }
+    .dashboard-owner-table th:nth-child(2), .dashboard-owner-table td:nth-child(2) { width: 35%; }
+    .dashboard-owner-table th:nth-child(3), .dashboard-owner-table td:nth-child(3) { width: 20%; }
+    .dashboard-owner-table th:nth-child(4), .dashboard-owner-table td:nth-child(4) { width: 15%; }
+    .dashboard-owner-table th:nth-child(5), .dashboard-owner-table td:nth-child(5) { width: 18%; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 10px 12px; border-bottom: 1px solid var(--line); color: #8795a1; font-size: 9px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; white-space: nowrap; }
+    td { padding: 12px; border-bottom: 1px solid #edf1f4; font-size: 11px; color: #536679; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    td strong { color: #243c51; font-weight: 650; }
+    .unit-badge { display: inline-grid; place-items: center; width: 27px; height: 27px; border-radius: 8px; background: #edf3f7; color: #3f627e; font-size: 10px; font-weight: 700; }
+    .mea { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--navy); }
+    .muted { color: #93a0ac; }
+    .two-col { grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr); }
+    .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .overview-kpis { grid-template-columns: repeat(3, minmax(0,1fr)); margin: 15px 0; }
+    .mini-kpi { padding: 14px 16px; }
+    .mini-kpi-label { color: #778899; font-size: 10px; }
+    .mini-kpi-value { margin-top: 9px; color: var(--navy); font-size: 19px; font-weight: 700; letter-spacing: -.035em; }
+    .cost-layout { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(250px,.6fr); gap: 15px; }
+    .cost-row { display: grid; grid-template-columns: minmax(120px, 1fr) 100px 88px; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid #edf1f4; }
+    .cost-row:last-child { border: 0; }
+    .cost-name { font-size: 11px; color: #3f566a; font-weight: 600; }
+    .cost-meta { color: #94a1ad; font-size: 9px; margin-top: 4px; }
+    .cost-amount { color: var(--navy); font-size: 11px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+    .key-badge { justify-self: end; color: #758596; background: #f3f6f8; border-radius: 5px; font-size: 9px; padding: 4px 7px; }
+    .reserve-card { background: linear-gradient(150deg, #f3faf9, #fff); border-color: #d8ece9; }
+    .reserve-illustration { height: 88px; margin: 4px 0 9px; display: flex; align-items: end; gap: 7px; border-bottom: 1px solid #dce8e7; padding: 0 13px; }
+    .reserve-illustration span { display: block; flex: 1; max-width: 34px; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, #89cbc4, #d5eeeb); height: 38%; }
+    .reserve-illustration span:nth-child(2), .reserve-illustration span:nth-child(3), .reserve-illustration span:nth-child(4), .reserve-illustration span:nth-child(5) { height: 38%; }
+    .reserve-amount { color: var(--navy); font-weight: 700; font-size: 24px; letter-spacing: -.04em; margin-top: 8px; }
+    .reserve-note { color: #72868c; font-size: 10px; line-height: 1.55; margin: 10px 0 0; }
+    .info-callout { padding: 11px 12px; border-radius: 8px; background: #f2f7f8; color: #526f78; font-size: 10px; line-height: 1.55; }
+    .balance-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid #edf1f4; font-size: 10px; color: #718192; }
+    .balance-line:last-child { border: 0; }
+    .balance-line strong { color: var(--navy); font-size: 11px; }
+    .page-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+    .owner-overview { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(270px, .8fr); gap: 15px; margin-bottom: 16px; }
+    .owner-id { display: flex; align-items: center; gap: 15px; }
+    .owner-avatar { width: 52px; height: 52px; border-radius: 14px; background: var(--soft-teal); color: var(--petrol-dark); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+    .owner-id h2 { font-size: 17px; }
+    .owner-id p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .owner-metrics { display: flex; gap: 20px; margin-top: 17px; padding-top: 14px; border-top: 1px solid #edf1f4; }
+    .owner-metric small { display: block; color: #8b99a5; font-size: 9px; margin-bottom: 5px; }
+    .owner-metric strong { color: var(--navy); font-size: 12px; }
+    .result-card { background: var(--navy); color: white; border: 0; }
+    .result-card h2 { color: white; }
+    .result-card .card-caption { color: #b6c7d5; }
+    .result-big { margin: 19px 0 4px; font-size: 27px; font-weight: 700; letter-spacing: -.04em; }
+    .result-sub { color: #b6c7d5; font-size: 10px; }
+    .result-divider { height: 1px; background: rgba(255,255,255,.15); margin: 15px 0; }
+    .result-equation { display: flex; justify-content: space-between; gap: 10px; color: #d6e1e9; font-size: 10px; padding: 4px 0; }
+    .result-card .placeholder { background: rgba(255,255,255,.11); border-color: rgba(255,255,255,.16); color: #d6e1e9; }
+    .owner-lower { grid-template-columns: minmax(0, 1.1fr) minmax(270px, .9fr); align-items: start; }
+    .detail-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid #edf1f4; }
+    .detail-row:last-child { border: 0; }
+    .detail-label { color: #718192; font-size: 10px; }
+    .detail-value { text-align: right; color: var(--navy); font-size: 11px; font-weight: 650; }
+    .definition { display: grid; gap: 12px; }
+    .definition-item { display: grid; grid-template-columns: 25px 1fr; gap: 9px; }
+    .definition-number { width: 23px; height: 23px; display: grid; place-items: center; color: var(--petrol-dark); background: var(--soft-teal); border-radius: 7px; font-size: 10px; font-weight: 700; }
+    .definition-item strong { display: block; color: #385065; font-size: 10px; margin: 1px 0 4px; }
+    .definition-item p { color: #748596; font-size: 10px; line-height: 1.6; margin: 0; }
+    .owner-extra { margin-top: 15px; }
+    .strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+    .strip-pill { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: white; border-radius: 7px; padding: 8px 10px; color: #617487; font-size: 9px; }
+    .strip-pill strong { color: var(--navy); font-size: 10px; }
+    .historical { display: inline-flex; padding: 4px 7px; border-radius: 5px; color: #7a8792; background: #f0f2f4; font-size: 9px; font-weight: 600; }
+    .empty-state { padding: 17px; border: 1px dashed #d8e1e8; border-radius: 8px; color: #8493a0; text-align: center; font-size: 10px; line-height: 1.55; }
+    .footer-note { border-top: 1px solid var(--line); padding-top: 17px; margin-top: 23px; color: #98a5af; font-size: 9px; display: flex; justify-content: space-between; gap: 14px; }
+    .mobile-menu { display: none; }
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 218px minmax(0,1fr); }
+      .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .dashboard-grid, .two-col, .annual-create-grid, .process-phases { grid-template-columns: minmax(0,1fr); }
+      .cost-layout { grid-template-columns: minmax(0,1fr); }
+    }
+    @media (max-width: 720px) {
+      .app { display: block; }
+      .sidebar { display: none; }
+      .sidebar.mobile-open { display: flex; position: fixed; inset: 0 auto 0 0; width: min(280px, 84vw); max-height: 100vh; z-index: 41; box-shadow: 14px 0 40px rgba(6, 23, 39, .24); }
+      body.nav-open::before { content: ""; position: fixed; inset: 0; z-index: 40; background: rgba(8, 24, 40, .48); }
+      .topbar { height: 60px; padding: 0 17px; }
+      .mobile-menu { display: grid; }
+      .crumb { font-size: 10px; }
+      .content { padding: 22px 16px 34px; }
+      .dashboard-tiles { grid-template-columns: 1fr; }
+      .finance-hub-grid { grid-template-columns: 1fr; }
+      .document-shortcuts { grid-template-columns: 1fr; gap: 10px; margin-bottom: 20px; }
+      .annual-launch { flex-wrap: wrap; align-items: flex-start; padding: 17px; }
+      .annual-launch-cta { margin-left: 60px; }
+      .annual-option { padding: 16px; }
+      .annual-unit-item { flex-wrap: wrap; }
+      .annual-unit-item .button { margin-left: 35px; }
+      .annual-controls { align-items: flex-start; flex-direction: column; }
+      .annual-audit-row { grid-template-columns: minmax(0, 1fr) auto; }
+      .annual-audit-detail { grid-column: 1 / -1; grid-row: 2; }
+      .welcome, .page-intro { display: block; }
+      .welcome-actions { justify-content: flex-start; margin-top: 14px; }
+      .stats { gap: 10px; }
+      .stat { padding: 13px; }
+      .stat-value { font-size: 20px; }
+      .stat-head { font-size: 10px; }
+      .stat-icon { width: 27px; height: 27px; }
+      .chart { height: 145px; }
+      .card-pad { padding: 16px; }
+      .overview-kpis, .three-col { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .owner-overview, .owner-lower { grid-template-columns: minmax(0,1fr); }
+      .year-select { height: 33px; padding: 0 8px; font-size: 10px; }
+      .icon-button { width: 33px; height: 33px; }
+      .cost-row { grid-template-columns: minmax(100px,1fr) 88px 75px; gap: 7px; }
+      .footer-note { display: block; line-height: 1.6; }
+    }
+    @media (max-width: 390px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat-head { align-items: flex-start; }
+      .placeholder { font-size: 8px; padding: 2px 5px; }
+      .top-actions { gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-banner" role="note"><strong>PRÄSENTATIONS-DEMO – FIKTIVE DATEN</strong><span>Alle Finanzwerte sind reine Platzhalter. 0,00 € ist weder ein tatsächlicher Kontostand noch ein echtes Abrechnungsergebnis. Es gibt keine echten Buchungen oder Berechnungen.</span></div>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5.5L12 2l8 3.5V21M2 21h20M8 8h1m6 0h1M8 12h1m6 0h1M8 16h1m6 0h1M11 21v-3h2v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="3" width="8" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="10" width="8" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H6a3 3 0 0 1-3-3V7a.5.5 0 0 1 .5-.5H20M16 13h4m-4 0a2 2 0 1 0 0 .01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm7 0v5h5M9 13h6m-6 4h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 20a6 6 0 0 1 12 0m1-15.5a3 3 0 0 1 0 7m2 2a5 5 0 0 1 3 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-9m-6 0h6v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Zm4 5h6m-6 4h6m-6 4h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </svg>
+  <div class="app">
+    <aside class="sidebar" id="primary-sidebar">
+      <div class="brand">
+        <div class="brand-mark"><svg><use href="#i-building"/></svg></div>
+        <div><div class="brand-name">Immobilienverwaltung</div><div class="brand-sub">Gemeinschaft im Überblick</div></div>
+      </div>
+      <div>
+        <p class="nav-label">Übersicht</p>
+        <nav class="nav" aria-label="Übersicht">
+          <button class="nav-button" data-view="dashboard" data-nav-key="dashboard" data-breadcrumb="Dashboard" aria-current="page"><svg><use href="#i-grid"/></svg>Dashboard</button>
+        </nav>
+      </div>
+      <div>
+        <p class="nav-label">WEG · Musterstraße 12, 00000 Musterstadt</p>
+        <nav class="nav" aria-label="Muster-WEG">
+          <button class="nav-button" data-view="overview" data-nav-key="community" data-breadcrumb="WEG · Detailübersicht WEG"><svg><use href="#i-building"/></svg>Detailübersicht WEG</button>
+          <button class="nav-button" data-view="overview" data-section="finance-overview" data-nav-key="finances" data-breadcrumb="WEG · Finanzen"><svg><use href="#i-wallet"/></svg>Finanzen</button>
+
+          <div class="nav-group">
+            <button class="nav-button nav-parent" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-units"><svg><use href="#i-building"/></svg>Einheiten & Eigentümer<svg class="chevron"><use href="#i-arrow"/></svg></button>
+            <div class="nav-submenu" id="nav-units">
+              <div class="nav-group">
+                <button class="nav-button nav-parent nav-unit-label" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-unit-01"><span>Wohnung 1 – Eigentümer A</span><svg class="chevron"><use href="#i-arrow"/></svg></button>
+                <div class="nav-submenu" id="nav-unit-01">
+                  <button class="nav-button" data-view="overview" data-section="unit-row-01" data-nav-key="unit-01" data-breadcrumb="WEG · Wohnung 1 – Eigentümer A"><svg><use href="#i-building"/></svg>Übersicht</button>
+                  <div class="nav-group">
+                    <button class="nav-button nav-parent" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-unit-01-invoices">Abrechnungen<svg class="chevron"><use href="#i-arrow"/></svg></button>
+                    <div class="nav-submenu" id="nav-unit-01-invoices"><button class="nav-button" data-view="owner" data-nav-key="invoice-01" data-breadcrumb="WEG · Wohnung 1 – Eigentümer A · Abrechnung"><svg><use href="#i-file"/></svg>Einzelabrechnung</button></div>
+                  </div>
+                </div>
+              </div>
+              <div class="nav-group">
+                <button class="nav-button nav-parent nav-unit-label" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-unit-02"><span>Wohnung 2 – Eigentümer B</span><svg class="chevron"><use href="#i-arrow"/></svg></button>
+                <div class="nav-submenu" id="nav-unit-02">
+                  <button class="nav-button" data-view="overview" data-section="unit-row-02" data-nav-key="unit-02" data-breadcrumb="WEG · Wohnung 2 – Eigentümer B"><svg><use href="#i-building"/></svg>Übersicht</button>
+                  <div class="nav-group"><button class="nav-button nav-parent" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-unit-02-invoices">Abrechnungen<svg class="chevron"><use href="#i-arrow"/></svg></button><div class="nav-submenu" id="nav-unit-02-invoices"><button class="nav-button nav-unavailable" type="button" disabled aria-disabled="true"><svg><use href="#i-file"/></svg>Einzelabrechnung<span class="nav-badge">Noch nicht verfügbar</span></button></div></div>
+                </div>
+              </div>
+              <div class="nav-group">
+                <button class="nav-button nav-parent nav-unit-label" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-unit-03"><span>Wohnung 3 – Eigentümer C</span><svg class="chevron"><use href="#i-arrow"/></svg></button>
+                <div class="nav-submenu" id="nav-unit-03">
+                  <button class="nav-button" data-view="overview" data-section="unit-row-03" data-nav-key="unit-03" data-breadcrumb="WEG · Wohnung 3 – Eigentümer C"><svg><use href="#i-building"/></svg>Übersicht</button>
+                  <div class="nav-group"><button class="nav-button nav-parent" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-unit-03-invoices">Abrechnungen<svg class="chevron"><use href="#i-arrow"/></svg></button><div class="nav-submenu" id="nav-unit-03-invoices"><button class="nav-button nav-unavailable" type="button" disabled aria-disabled="true"><svg><use href="#i-file"/></svg>Einzelabrechnung<span class="nav-badge">Noch nicht verfügbar</span></button></div></div>
+                </div>
+              </div>
+              <div class="nav-group">
+                <button class="nav-button nav-parent nav-unit-label" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-unit-04"><span>Wohnung 4 – Eigentümer D</span><svg class="chevron"><use href="#i-arrow"/></svg></button>
+                <div class="nav-submenu" id="nav-unit-04">
+                  <button class="nav-button" data-view="overview" data-section="unit-row-04" data-nav-key="unit-04" data-breadcrumb="WEG · Wohnung 4 – Eigentümer D"><svg><use href="#i-building"/></svg>Übersicht</button>
+                  <div class="nav-group"><button class="nav-button nav-parent" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-unit-04-invoices">Abrechnungen<svg class="chevron"><use href="#i-arrow"/></svg></button><div class="nav-submenu" id="nav-unit-04-invoices"><button class="nav-button nav-unavailable" type="button" disabled aria-disabled="true"><svg><use href="#i-file"/></svg>Einzelabrechnung<span class="nav-badge">Noch nicht verfügbar</span></button></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="property-switch"><small>AKTUELLE GEMEINSCHAFT</small><strong>Muster-WEG</strong><span>4 Wohnungen · Musterstadt</span></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb"><span>Gemeinschaften</span><span>›</span><strong id="crumb-current">Dashboard</strong></div>
+        <div class="top-actions">
+          <button class="icon-button mobile-menu" aria-label="Menü" aria-expanded="false" aria-controls="primary-sidebar"><svg><use href="#i-menu"/></svg></button>
+          <select class="year-select" aria-label="Abrechnungsjahr"><option>Abrechnungsjahr 2026</option><option>Demo-Historie</option></select>
+          <button class="icon-button" aria-label="Hinweise"><svg><use href="#i-bell"/></svg></button>
+        </div>
+      </header>
+      <div class="content">
+        <section class="view active" id="view-dashboard" aria-labelledby="title-dashboard">
+          <div class="welcome">
+            <div><p class="eyebrow">Ihre Gemeinschaft · Abrechnungsjahr 2026</p><h1 id="title-dashboard">Guten Tag, liebe Eigentümer A!</h1><p class="subtitle">Willkommen in deiner Immobilienverwaltung.<br>Muster-WEG<br>Musterstraße 12, 00000 Musterstadt</p></div>
+          </div>
+          <div class="notice"><svg><use href="#i-info"/></svg><div><strong>Visueller Prototyp:</strong> Alle Beträge von 0,00 € und Statuswerte sind Platzhalter. Es liegen hier keine geprüften Finanzdaten oder Berechnungsergebnisse vor. Rückstände, Rücklagen und Abrechnungsspitzen sind nicht ermittelt.</div></div>
+          <div class="grid dashboard-tiles">
+            <button type="button" class="card action-tile" data-go="overview" data-nav-key="finances" data-section="financial-development">
+              <span class="action-icon teal"><svg><use href="#i-trend"/></svg></span><span class="action-copy"><span class="action-title">Finanzentwicklung</span><span class="action-description">Entwicklung der Gemeinschaftsfinanzen</span></span><svg class="action-arrow"><use href="#i-arrow"/></svg>
+            </button>
+            <article class="card action-tile balance-tile">
+              <span class="action-icon"><svg><use href="#i-wallet"/></svg></span><span class="action-copy"><span class="action-title">Aktueller Kontostand</span><span class="balance-value">0,00 € <span class="placeholder">Platzhalter</span></span><span class="balance-meta">Noch nicht abgeglichen · keine Berechnung</span></span>
+            </article>
+            <button type="button" class="card action-tile" data-go="overview" data-nav-key="finances" data-section="financial-overview-hub">
+              <span class="action-icon"><svg><use href="#i-file"/></svg></span><span class="action-copy"><span class="action-title">Detailübersicht</span><span class="action-description">Belege, Kontoauszüge, Buchungen und Unterlagen</span></span><svg class="action-arrow"><use href="#i-arrow"/></svg>
+            </button>
+          </div>
+          <div class="section-row"><div><h2>Einheiten & Eigentümer</h2><p>Übersicht der mitgeteilten MEA · Summe 1.000/1.000</p></div></div>
+          <article class="card owners-table-wrap">
+            <table class="dashboard-owner-table"><thead><tr><th>Einheit</th><th>Fiktive Demo-Zuordnung</th><th>MEA</th><th>Anteil</th><th></th></tr></thead><tbody>
+              <tr><td><span class="unit-badge">01</span></td><td><strong>Eigentümer A</strong></td><td class="mea">100/1.000</td><td>10,0 %</td><td><button class="subtle-link" data-go="overview" data-nav-key="unit-01" data-section="unit-row-01" aria-label="Wohnung 1 ansehen">Ansehen →</button></td></tr>
+              <tr><td><span class="unit-badge">02</span></td><td><strong>Eigentümer B</strong></td><td class="mea">200/1.000</td><td>20,0 %</td><td><span class="muted">—</span></td></tr>
+              <tr><td><span class="unit-badge">03</span></td><td><strong>Eigentümer C</strong></td><td class="mea">300/1.000</td><td>30,0 %</td><td><span class="muted">—</span></td></tr>
+              <tr><td><span class="unit-badge">04</span></td><td><strong>Eigentümer D</strong></td><td class="mea">400/1.000</td><td>40,0 %</td><td><span class="muted">—</span></td></tr>
+            </tbody></table>
+          </article>
+          <div class="footer-note"><span>Prototyp · Stammdaten nach mitgeteiltem Projektstand · Finanzen nicht geprüft</span><span>Keine echte Buchungs- oder Abrechnungsfunktion</span></div>
+        </section>
+
+        <section class="view" id="view-overview" aria-labelledby="title-overview">
+          <div class="page-intro" id="community-overview"><div><h1 id="title-overview">Detailübersicht WEG</h1><p class="subtitle">Muster-WEG · Abrechnungsjahr 2026 · Werte sind Platzhalter</p></div><button class="button" data-go="dashboard" data-nav-key="dashboard"><svg><use href="#i-arrow"/></svg>Zurück zum Dashboard</button></div>
+          <div class="notice"><svg><use href="#i-info"/></svg><div><strong>Keine geprüften Finanzdaten:</strong> Sämtliche Beträge sind 0,00 € Platzhalter. Das Diagramm, die Vermögensübersicht und die Kostenpositionen enthalten keine Ist-Buchungen oder beschlossenen Forderungen.</div></div>
+          <div class="document-shortcuts" aria-label="Weitere WEG-Bereiche">
+            <button type="button" class="card document-shortcut" data-go="documents"><span class="document-shortcut-icon"><svg><use href="#i-file"/></svg></span><span class="document-shortcut-copy"><span class="document-shortcut-title">Teilungserklärung &amp; Verträge</span><span class="document-shortcut-subtitle">Grundlagen und Vereinbarungen der Gemeinschaft</span></span></button>
+            <button type="button" class="card document-shortcut" data-go="minutes"><span class="document-shortcut-icon"><svg><use href="#i-check"/></svg></span><span class="document-shortcut-copy"><span class="document-shortcut-title">Protokolle und Beschlüsse</span><span class="document-shortcut-subtitle">Versammlungen, Entscheidungen und Dokumentation</span></span></button>
+            <button type="button" class="card document-shortcut" data-go="budgets"><span class="document-shortcut-icon"><svg><use href="#i-chart"/></svg></span><span class="document-shortcut-copy"><span class="document-shortcut-title">Wirtschaftspläne</span><span class="document-shortcut-subtitle">Planung der gemeinschaftlichen Einnahmen und Ausgaben</span></span></button>
+          </div>
+          <div class="section-row" id="financial-overview-hub"><div><h2>Finanzübersicht der Gemeinschaft</h2><p>Unterlagen und Vorgänge im Überblick · visuelle Platzhalter</p></div><span class="placeholder">Keine Funktionen aktiv</span></div>
+          <div class="finance-hub-grid">
+            <article class="card finance-hub-card"><div class="finance-hub-heading"><span class="finance-hub-icon"><svg><use href="#i-file"/></svg></span><h3>Belege und Rechnungen</h3></div><p>Belege und Rechnungen werden hier später als Unterlagenübersicht dargestellt.</p><span class="tag">Keine Belege hinterlegt</span></article>
+            <article class="card finance-hub-card"><div class="finance-hub-heading"><span class="finance-hub-icon"><svg><use href="#i-file"/></svg></span><h3>Kontoauszüge</h3></div><p>Kontoauszüge und ihr Abstimmungsstand sind noch nicht erfasst.</p><span class="tag">Noch nicht abgeglichen</span></article>
+            <article class="card finance-hub-card"><div class="finance-hub-heading"><span class="finance-hub-icon"><svg><use href="#i-trend"/></svg></span><h3>Buchungen und Zahlungsbewegungen</h3></div><p>Es sind keine Buchungen oder tatsächlichen Zahlungsbewegungen hinterlegt.</p><span class="tag">Keine Daten geladen</span></article>
+            <article class="card finance-hub-card"><div class="finance-hub-heading"><span class="finance-hub-icon"><svg><use href="#i-clock"/></svg></span><h3>Offene und zu prüfende Vorgänge</h3></div><p>Prüfstatus und offene Vorgänge wurden noch nicht ermittelt.</p><span class="tag">Nicht geprüft</span></article>
+          </div>
+          <button type="button" class="card annual-launch" data-go="create-annual" aria-label="Jahresabrechnung – Übersicht und Erstellung öffnen">
+            <span class="annual-launch-icon"><svg><use href="#i-file"/></svg></span>
+            <span class="annual-launch-copy"><span class="annual-launch-title">Jahresabrechnung – Übersicht und Erstellung</span><span class="annual-launch-description">Visuelle Demo ohne echte Berechnungsfunktion. Abrechnungswerte werden nicht berechnet.</span></span>
+            <span class="annual-launch-cta">Öffnen<svg><use href="#i-arrow"/></svg></span>
+          </button>
+          <div class="grid overview-kpis" id="finance-overview">
+            <article class="card mini-kpi"><div class="mini-kpi-label">Einnahmen gesamt <span class="placeholder">Platzhalter</span></div><div class="mini-kpi-value">0,00 €</div></article>
+            <article class="card mini-kpi"><div class="mini-kpi-label">Ausgaben gesamt <span class="placeholder">Platzhalter</span></div><div class="mini-kpi-value">0,00 €</div></article>
+            <article class="card mini-kpi"><div class="mini-kpi-label">Hausgeld eingegangen <span class="placeholder">Platzhalter</span></div><div class="mini-kpi-value">0,00 €</div></article>
+          </div>
+          <div class="grid two-col">
+            <article class="card card-pad" id="financial-development">
+              <div class="card-title-row"><div><h2>Einnahmen & Ausgaben</h2><p class="card-caption">Abrechnungsjahr 2026 · keine Bewegungsdaten hinterlegt</p></div><span class="tag"><span class="dot"></span>Platzhalter</span></div>
+              <div class="chart-legend"><span><i class="legend-dot"></i>Einnahmen 0,00 €</span><span><i class="legend-dot navy"></i>Ausgaben 0,00 €</span></div>
+              <svg class="chart" viewBox="0 0 650 185" role="img" aria-label="Einnahmen und Ausgaben als Platzhalter, alle Werte null">
+                <line class="gridline" x1="45" y1="30" x2="635" y2="30"/><line class="gridline" x1="45" y1="70" x2="635" y2="70"/><line class="gridline" x1="45" y1="110" x2="635" y2="110"/><line class="axis" x1="45" y1="150" x2="635" y2="150"/><line class="placeholder-line" x1="46" y1="148" x2="634" y2="148"/>
+                <text x="0" y="33">0,00 €</text><text x="0" y="73">0,00 €</text><text x="0" y="113">0,00 €</text><text x="0" y="153">0,00 €</text>
+                <text x="56" y="172">Jan</text><text x="153" y="172">Mär</text><text x="250" y="172">Mai</text><text x="347" y="172">Jul</text><text x="444" y="172">Sep</text><text x="541" y="172">Nov</text>
+              </svg>
+            </article>
+            <article class="card card-pad">
+              <div class="card-title-row"><div><h2>Vermögensübersicht</h2><p class="card-caption">Bestände zum Stichtag · noch nicht abgestimmt</p></div><span class="tag"><span class="dot"></span>Ungeprüft</span></div>
+              <div class="balance-line"><span>Gemeinsames Bankkonto</span><strong>0,00 € <span class="placeholder">Platzhalter</span></strong></div>
+              <div class="balance-line"><span>Offene Forderungen</span><strong>0,00 € <span class="placeholder">Platzhalter</span></strong></div>
+              <div class="balance-line"><span>Verbindlichkeiten</span><strong>0,00 € <span class="placeholder">Platzhalter</span></strong></div>
+              <div class="balance-line"><span>Sonstige Vermögenswerte</span><strong>0,00 € <span class="placeholder">Platzhalter</span></strong></div>
+              <div class="info-callout" style="margin-top:13px">Stichtag und tatsächliche Kontostände sind noch nicht hinterlegt. Diese Übersicht stellt keine Vermögensfeststellung dar.</div>
+            </article>
+          </div>
+          <div class="section-row"><div><h2>Kostenarten</h2><p>Bekannte laufende und historische Positionen; Schlüssel je Kostenart noch zu prüfen</p></div></div>
+          <div class="cost-layout">
+            <article class="card card-pad">
+              <div class="cost-row"><div><div class="cost-name">Allgemeinstrom</div><div class="cost-meta">Demo-Versorger · laufend laut Angabe</div></div><div class="cost-amount">0,00 € <span class="placeholder">Platzhalter</span></div><span class="key-badge">Schlüssel offen</span></div>
+              <div class="cost-row"><div><div class="cost-name">Wohngebäudeversicherung</div><div class="cost-meta">Demo-Versicherer · laufend laut Angabe</div></div><div class="cost-amount">0,00 € <span class="placeholder">Platzhalter</span></div><span class="key-badge">Schlüssel offen</span></div>
+              <div class="cost-row"><div><div class="cost-name">Haus- und Grundbesitzerhaftpflicht</div><div class="cost-meta">Demo-Versicherer · laufend laut Angabe</div></div><div class="cost-amount">0,00 € <span class="placeholder">Platzhalter</span></div><span class="key-badge">Schlüssel offen</span></div>
+              <div class="cost-row"><div><div class="cost-name">Kontoführungsgebühren</div><div class="cost-meta">laufend laut Angabe</div></div><div class="cost-amount">0,00 € <span class="placeholder">Platzhalter</span></div><span class="key-badge">Schlüssel offen</span></div>
+              <div class="cost-row"><div><div class="cost-name">Hof- und Gartenpflege</div><div class="cost-meta">Historisch · entfällt künftig laut Angabe</div></div><div class="cost-amount">0,00 € <span class="placeholder">Platzhalter</span></div><span class="historical">Historisch</span></div>
+              <div class="empty-state" style="margin-top:12px">Historische Jahreswerte werden hier nicht wiederholt. Es sind keine historischen Finanzdaten in dieser Demo hinterlegt.</div>
+            </article>
+            <article class="card card-pad reserve-card">
+              <div class="card-title-row"><div><h2>Erhaltungsrücklage</h2><p class="card-caption">Getrennt vom tatsächlichen Bankbestand</p></div><span class="tag teal"><span class="dot"></span>Gesondert</span></div>
+              <div class="reserve-illustration" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="muted" style="font-size:10px">Rechnerischer Rücklagenbestand</div><div class="reserve-amount">0,00 € <span class="placeholder">Platzhalter</span></div>
+              <div class="balance-line"><span>Bankbestand</span><strong>0,00 € <span class="placeholder">Platzhalter</span></strong></div>
+              <p class="reserve-note">Es ist keine regelmäßig dotierte, gesondert ausgewiesene Rücklage mitgeteilt. Guthaben werden laut bisheriger Praxis als Reserve betrachtet. Die rechtliche Einordnung und die Abstimmung sind offen; kein Nullbestand festgestellt.</p>
+            </article>
+          </div>
+          <div class="grid two-col" style="margin-top:15px">
+            <article class="card card-pad">
+              <div class="card-title-row"><div><h2>Hausgeldzahlungen</h2><p class="card-caption">Beschlüsse, Fälligkeiten und Zahlungseingänge getrennt halten</p></div><span class="placeholder">Alle Beträge Platzhalter</span></div>
+              <div class="balance-line"><span>Beschlossene Soll-Vorschüsse</span><strong>0,00 €</strong></div>
+              <div class="balance-line"><span>Tatsächlich fällig</span><strong>0,00 €</strong></div>
+              <div class="balance-line"><span>Tatsächlich eingegangen</span><strong>0,00 €</strong></div>
+              <div class="balance-line"><span>Offene Rückstände</span><strong>0,00 €</strong></div>
+            </article>
+            <article class="card card-pad">
+              <div class="card-title-row"><div><h2>Sonderumlagen & Finanzierung</h2><p class="card-caption">Bedarf, Beschluss, Fälligkeit und Zahlung getrennte Schritte</p></div></div>
+              <div class="empty-state">Keine Sonderumlage als beschlossen oder fällig hinterlegt. Sämtliche Werte 0,00 € sind Platzhalter und sagen nichts über tatsächliche Vorgänge aus.</div>
+              <div class="balance-line"><span>Finanzierungsbedarf</span><strong>0,00 € <span class="placeholder">Platzhalter</span></strong></div>
+              <div class="balance-line"><span>Beschlossene Sonderumlage</span><strong>0,00 € <span class="placeholder">Platzhalter</span></strong></div>
+              <div class="balance-line"><span>Zahlungseingänge</span><strong>0,00 € <span class="placeholder">Platzhalter</span></strong></div>
+            </article>
+          </div>
+          <div class="section-row"><div><h2>Eigentümerübersicht</h2><p>Fiktive Demo-MEA · Werte dienen ausschließlich der Präsentation</p></div></div>
+          <article class="card owners-table-wrap"><table><thead><tr><th>Wohnung</th><th>Eigentümer laut Angabe</th><th>MEA</th><th>Verteilungsanteil</th><th>Prüfstatus</th></tr></thead><tbody>
+            <tr id="unit-row-01"><td><span class="unit-badge">01</span></td><td><strong>Eigentümer A</strong></td><td class="mea">100/1.000</td><td>10,0 %</td><td><span class="tag">Demo-Wert</span></td></tr>
+            <tr id="unit-row-02"><td><span class="unit-badge">02</span></td><td><strong>Eigentümer B</strong></td><td class="mea">200/1.000</td><td>20,0 %</td><td><span class="tag">Demo-Wert</span></td></tr>
+            <tr id="unit-row-03"><td><span class="unit-badge">03</span></td><td><strong>Eigentümer C</strong></td><td class="mea">300/1.000</td><td>30,0 %</td><td><span class="tag">Demo-Wert</span></td></tr>
+            <tr id="unit-row-04"><td><span class="unit-badge">04</span></td><td><strong>Eigentümer D</strong></td><td class="mea">400/1.000</td><td>40,0 %</td><td><span class="tag">Demo-Wert</span></td></tr>
+          </tbody></table></article>
+          <div class="footer-note"><span>Die MEA-Anteile sind bekannte Stammdaten, aber noch mit Originalunterlagen abzugleichen.</span><span>Keine Zahlung oder Forderung abgeleitet</span></div>
+        </section>
+
+        <section class="view" id="view-create-annual" aria-labelledby="title-create-annual">
+          <div class="page-intro"><div><p class="eyebrow">WEG · Abrechnungsprozess</p><h1 id="title-create-annual">Jahresabrechnung – Übersicht und Erstellung</h1><p class="subtitle">Muster-WEG · <span id="annual-year-heading">Abrechnungsjahr 2026</span></p></div><button class="button" data-go="overview" data-nav-key="community"><svg><use href="#i-arrow"/></svg>Zur Detailübersicht WEG</button></div>
+          <div class="notice"><svg><use href="#i-info"/></svg><div><strong>Prototyp ohne Finanzdatenbank:</strong> Es werden keine tatsächlichen Buchungen oder Zahlungen gespeichert. Die Datenprüfung kann vorhandene Stammdaten und fehlende technische Datenquellen anzeigen; Abrechnung und PDF bleiben gesperrt, bis echte Daten und fachlich bestätigte Regeln verfügbar sind.</div></div>
+          <div class="card annual-controls">
+            <div class="annual-year-field"><label for="annual-year">Abrechnungsjahr</label><input class="annual-year-input" id="annual-year" type="number" value="2026" step="1" inputmode="numeric" aria-describedby="annual-period-copy"></div>
+            <p class="annual-period-copy" id="annual-period-copy">01.01.2026–31.12.2026 · Kalenderjahr als Ausgangspunkt; ein abweichender WEG-Zeitraum ist noch nicht hinterlegt.</p>
+            <button type="button" class="button primary" id="run-annual-audit"><svg><use href="#i-check"/></svg>Datenprüfung ausführen</button>
+          </div>
+          <section class="card annual-audit-card" aria-labelledby="annual-audit-title">
+            <div class="card-title-row"><div><h2 id="annual-audit-title">Datenprüfung vor der Abrechnung</h2><p class="card-caption">Prüft Datenverfügbarkeit und offene Voraussetzungen für den ausgewählten Zeitraum.</p></div><span class="tag" id="annual-audit-state">Noch nicht geprüft</span></div>
+            <p class="annual-audit-summary" id="annual-audit-summary" aria-live="polite">Die Prüfung wurde noch nicht ausgeführt. Es werden keine Werte ergänzt oder als null angenommen.</p>
+            <div class="annual-audit-list" id="annual-audit-results" hidden></div>
+            <div class="annual-output-actions"><button type="button" class="button primary" id="calculate-annual" disabled>Abrechnung berechnen</button><button type="button" class="button" id="download-annual-pdfs" disabled>PDF-Dokumente herunterladen</button><span class="card-caption">Im aktuellen Prototyp gesperrt: Rechen- und PDF-Module sind noch nicht vorhanden.</span></div>
+          </section>
+          <section aria-label="Ablauf der Jahresabrechnung">
+            <div class="process-phases">
+              <article class="card process-phase">
+                <div class="process-phase-heading"><div><p class="eyebrow">Phase 1</p><h2>Vorbereitung und Prüfung</h2></div></div>
+                <ol class="process-step-list">
+                  <li class="process-step"><span class="process-step-number">1</span><span class="process-step-label">Buchungen und Belege erfassen</span><span class="tag">Noch nicht begonnen</span></li>
+                  <li class="process-step"><span class="process-step-number">2</span><span class="process-step-label">Bankkonto abstimmen</span><span class="tag">Noch nicht begonnen</span></li>
+                  <li class="process-step"><span class="process-step-number">3</span><span class="process-step-label">Kostenarten und Verteilungsschlüssel prüfen</span><span class="tag">Noch nicht begonnen</span></li>
+                  <li class="process-step"><span class="process-step-number">4</span><span class="process-step-label">Datenprüfung durchführen</span><span class="tag">Noch nicht begonnen</span></li>
+                </ol>
+              </article>
+              <article class="card process-phase">
+                <div class="process-phase-heading"><div><p class="eyebrow">Phase 2</p><h2>Abrechnung und Bereitstellung</h2></div></div>
+                <ol class="process-step-list">
+                  <li class="process-step"><span class="process-step-number">5</span><span class="process-step-label">WEG-Gesamtabrechnung erstellen</span><span class="tag">Noch nicht begonnen</span></li>
+                  <li class="process-step"><span class="process-step-number">6</span><span class="process-step-label">Einzelabrechnungen für alle vier Wohneinheiten erstellen</span><span class="tag">Noch nicht begonnen</span></li>
+                  <li class="process-step"><span class="process-step-number">7</span><span class="process-step-label">Ergebnisse fachlich prüfen</span><span class="tag">Noch nicht begonnen</span></li>
+                  <li class="process-step"><span class="process-step-number">8</span><span class="process-step-label">Abrechnung und Vermögensbericht für die Eigentümer bereitstellen</span><span class="tag">Noch nicht begonnen</span></li>
+                </ol>
+              </article>
+            </div>
+            <p class="annual-process-note process-demo-note" role="note">Alle Prozessstatus sind fiktive Demo-Werte. Diese Übersicht löst keine echte Prüfung, Berechnung oder Bereitstellung aus.</p>
+          </section>          <div class="annual-create-grid">
+            <article class="card annual-option" id="annual-weg-total">
+              <div class="annual-option-heading"><span class="annual-option-icon"><svg><use href="#i-chart"/></svg></span><h2>WEG-Gesamtabrechnung</h2></div>
+              <p class="annual-option-description">Übersicht zur WEG-Gesamtabrechnung. In dieser Demo findet keine Berechnung statt.</p>
+              <ul class="annual-content-list">
+                <li><span>Gesamteinnahmen</span><span class="placeholder">Platzhalter</span></li>
+                <li><span>Gesamtausgaben</span><span class="placeholder">Platzhalter</span></li>
+                <li><span>Kostenarten und Verteilungsschlüssel</span><span class="placeholder">Platzhalter</span></li>
+                <li><span>Kostenverteilung auf die vier Wohnungen</span><span class="placeholder">Platzhalter</span></li>
+                <li><span>Vermögensbericht</span><span class="placeholder">Platzhalter</span></li>
+              </ul>
+              <button class="button" data-go="overview" data-nav-key="finances" data-section="finance-overview">Gemeinschaftsfinanzen ansehen</button>
+            </article>
+            <article class="card annual-option" id="annual-unit-statements">
+              <div class="annual-option-heading"><span class="annual-option-icon"><svg><use href="#i-users"/></svg></span><h2>Einzelabrechnungen</h2></div>
+              <p class="annual-option-description">Übersicht der Einzelabrechnungen für die vier Wohneinheiten. Keine Berechnung in der Demo.</p>
+              <div class="annual-unit-list">
+                <div class="annual-unit-item"><span class="unit-badge">01</span><span class="annual-unit-copy"><strong>Wohnung 1 – Eigentümer A</strong><span>100/1.000 MEA</span></span><button class="button" data-go="overview" data-nav-key="unit-01" data-section="unit-row-01">Zur Einheit</button></div>
+                <div class="annual-unit-item"><span class="unit-badge">02</span><span class="annual-unit-copy"><strong>Wohnung 2 – Eigentümer B</strong><span>200/1.000 MEA</span></span><button class="button" data-go="overview" data-nav-key="unit-02" data-section="unit-row-02">Zur Einheit</button></div>
+                <div class="annual-unit-item"><span class="unit-badge">03</span><span class="annual-unit-copy"><strong>Wohnung 3 – Eigentümer C</strong><span>300/1.000 MEA</span></span><button class="button" data-go="overview" data-nav-key="unit-03" data-section="unit-row-03">Zur Einheit</button></div>
+                <div class="annual-unit-item"><span class="unit-badge">04</span><span class="annual-unit-copy"><strong>Wohnung 4 – Eigentümer D</strong><span>400/1.000 MEA</span></span><button class="button" data-go="overview" data-nav-key="unit-04" data-section="unit-row-04">Zur Einheit</button></div>
+              </div>
+              <div class="annual-process-note">Die Einzelabrechnungen bauen auf denselben gemeinschaftlichen Finanzdaten und den jeweils geltenden Kostenverteilungsschlüsseln auf. Es sind keine voneinander unabhängigen Berechnungsmodelle vorgesehen.</div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-owner" aria-labelledby="title-owner">
+          <div class="page-intro"><div><p class="owner-greeting">Guten Tag, liebe Eigentümer A!</p><p class="eyebrow">Einzelabrechnung · Musteransicht</p><h1 id="title-owner">Wohnung 1</h1><p class="subtitle">Muster-WEG · Abrechnungsjahr 2026 (Vorschau)</p></div><button class="button" data-go="overview" data-nav-key="community"><svg><use href="#i-arrow"/></svg>Zur WEG-Gesamtübersicht</button></div>
+          <div class="notice"><svg><use href="#i-info"/></svg><div><strong>Musteransicht mit Platzhaltern:</strong> Alle finanziellen Werte stehen auf 0,00 € und sind nicht geprüft. Keine Abrechnung wurde berechnet. Abrechnungsspitze, Forderungen und Rückstände sind nicht festgestellt.</div></div>
+          <div class="grid owner-overview">
+            <article class="card card-pad">
+              <div class="owner-id"><div class="owner-avatar">01</div><div><h2>Eigentümer A</h2><p>Wohnung 1 · Musterstraße 12, 00000 Musterstadt · fiktive Demo-Zuordnung</p></div></div>
+              <div class="owner-metrics"><div class="owner-metric"><small>Miteigentumsanteile (MEA)</small><strong>100/1.000</strong></div><div class="owner-metric"><small>Anteil am MEA-Gesamtwert</small><strong>10,0 %</strong></div><div class="owner-metric"><small>Abrechnungszeitraum</small><strong>2026 · Kalenderjahr-Vorschau</strong></div></div>
+              <div class="strip"><span class="strip-pill">Wohnfläche <strong>Noch nicht erfasst</strong></span><span class="strip-pill">Demo-Information für die Einheit <strong>Keine Quote hinterlegt</strong></span></div>
+            </article>
+            <article class="card card-pad result-card">
+              <div class="card-title-row"><div><h2>Abrechnungsspitze</h2><p class="card-caption">Noch nicht berechnet</p></div><svg width="20" height="20" style="color:#a9dcd6"><use href="#i-chart"/></svg></div>
+              <div class="result-big">0,00 €</div><div class="result-sub"><span class="placeholder">Platzhalter · kein Ergebnis</span></div>
+              <div class="result-divider"></div>
+              <div class="result-equation"><span>Einheits-Kostenanteil</span><strong>0,00 €</strong></div>
+              <div class="result-equation"><span>Beschlossene Soll-Vorschüsse</span><strong>0,00 €</strong></div>
+              <div class="result-equation"><span>Tatsächliche Zahlungen</span><strong>0,00 €</strong></div>
+              <p class="card-caption" style="color:#b6c7d5;margin-top:10px">Die drei Größen bleiben getrennt. Es wird keine Verrechnung oder Abrechnungsaussage abgeleitet.</p>
+            </article>
+          </div>
+          <div class="grid owner-lower">
+            <div class="grid">
+              <article class="card card-pad">
+                <div class="card-title-row"><div><h2>Kostenverteilung der Einheit</h2><p class="card-caption">Anteil Wohnung 1 am WEG-Betrag · Kostenregeln und Beträge noch offen</p></div><span class="tag"><span class="dot"></span>Nicht berechnet</span></div>
+                <div class="cost-row"><div><div class="cost-name">Allgemeinstrom</div><div class="cost-meta">MEA/Schlüssel je Kostenart noch zu prüfen</div></div><div class="cost-amount">0,00 € <span class="placeholder">Platzhalter</span></div><span class="key-badge">Regel offen</span></div>
+                <div class="cost-row"><div><div class="cost-name">Wohngebäudeversicherung</div><div class="cost-meta">MEA/Schlüssel je Kostenart noch zu prüfen</div></div><div class="cost-amount">0,00 € <span class="placeholder">Platzhalter</span></div><span class="key-badge">Regel offen</span></div>
+                <div class="cost-row"><div><div class="cost-name">Haus- und Grundbesitzerhaftpflicht</div><div class="cost-meta">MEA/Schlüssel je Kostenart noch zu prüfen</div></div><div class="cost-amount">0,00 € <span class="placeholder">Platzhalter</span></div><span class="key-badge">Regel offen</span></div>
+                <div class="cost-row"><div><div class="cost-name">Kontoführungsgebühren</div><div class="cost-meta">MEA/Schlüssel je Kostenart noch zu prüfen</div></div><div class="cost-amount">0,00 € <span class="placeholder">Platzhalter</span></div><span class="key-badge">Regel offen</span></div>
+                <div class="info-callout" style="margin-top:13px">Die 10,0 % bezeichnen den MEA-Anteil der Einheit. Ein persönlicher Kostenanteil einzelner Miteigentümer wird hier nicht automatisch daraus abgeleitet.</div>
+              </article>
+              <article class="card card-pad">
+                <div class="card-title-row"><div><h2>Hausgeldvorschüsse</h2><p class="card-caption">Beschlüsse, Fälligkeiten und Zahlungseingänge separat</p></div></div>
+                <div class="detail-row"><span class="detail-label">Beschlossene Soll-Vorschüsse</span><span class="detail-value">0,00 € <span class="placeholder">Platzhalter</span></span></div>
+                <div class="detail-row"><span class="detail-label">Tatsächlich fällige Beträge</span><span class="detail-value">0,00 € <span class="placeholder">Platzhalter</span></span></div>
+                <div class="detail-row"><span class="detail-label">Tatsächlich eingegangene Zahlungen</span><span class="detail-value">0,00 € <span class="placeholder">Platzhalter</span></span></div>
+                <div class="detail-row"><span class="detail-label">Offene Zahlungsrückstände</span><span class="detail-value">0,00 € <span class="placeholder">Platzhalter</span></span></div>
+                <p class="card-caption" style="margin-top:11px">Die 0,00 € Werte sind keine Aussage, dass keine Zahlungen oder Rückstände bestehen. Beschluss- und Zahlungsdaten fehlen.</p>
+              </article>
+              <article class="card card-pad">
+                <div class="card-title-row"><div><h2>Sonderumlagen</h2><p class="card-caption">Finanzierungsbedarf, Beschluss, Fälligkeit und Zahlung</p></div></div>
+                <div class="detail-row"><span class="detail-label">Finanzierungsbedarf</span><span class="detail-value">0,00 € <span class="placeholder">Platzhalter</span></span></div>
+                <div class="detail-row"><span class="detail-label">Beschlossene Sonderumlage</span><span class="detail-value">0,00 € <span class="placeholder">Platzhalter</span></span></div>
+                <div class="detail-row"><span class="detail-label">Fälliger Betrag</span><span class="detail-value">0,00 € <span class="placeholder">Platzhalter</span></span></div>
+                <div class="detail-row"><span class="detail-label">Tatsächlicher Zahlungseingang</span><span class="detail-value">0,00 € <span class="placeholder">Platzhalter</span></span></div>
+                <p class="card-caption" style="margin-top:11px">Keine Sonderumlage oder Forderung ist hinterlegt. Eine frühere informelle MEA-Aufteilung wäre kein automatisch abgeleiteter Beschluss.</p>
+              </article>
+            </div>
+            <div class="grid">
+              <article class="card card-pad">
+                <div class="card-title-row"><div><h2>Vermögensinformationen</h2><p class="card-caption">Platzhalter · Stand nicht ermittelt</p></div></div>
+                <div class="detail-row"><span class="detail-label">Bankbestand der WEG</span><span class="detail-value">0,00 € <span class="placeholder">Platzhalter</span></span></div>
+                <div class="detail-row"><span class="detail-label">Rechnerische Erhaltungsrücklage</span><span class="detail-value">0,00 € <span class="placeholder">Platzhalter</span></span></div>
+                <div class="detail-row"><span class="detail-label">Anteilige Vermögensinformation</span><span class="detail-value">Nicht berechnet</span></div>
+                <p class="card-caption" style="margin-top:11px">Kein persönlicher Vermögens- oder Forderungsanspruch aus der internen Quote abgeleitet. Guthaben und Rücklagenzuordnung sind ungeklärt.</p>
+              </article>
+              <article class="card card-pad">
+                <div class="card-title-row"><div><h2>Was bedeutet das Ergebnis?</h2><p class="card-caption">Orientierung für diese Musteransicht</p></div><span class="stat-icon teal"><svg><use href="#i-info"/></svg></span></div>
+                <div class="definition">
+                  <div class="definition-item"><span class="definition-number">1</span><div><strong>MEA der Einheit</strong><p>Die fiktiven MEA-Werte dienen nur der Demonstration und bilden keine tatsächlichen Eigentumsanteile ab. Welcher Schlüssel für eine konkrete Kostenposition gilt, muss separat geprüft werden.</p></div></div>
+                  <div class="definition-item"><span class="definition-number">2</span><div><strong>Interne Quote</strong><p>Es ist keine interne Quote hinterlegt. Daraus folgt keine automatische Aufteilung von WEG-Forderungen auf die Miteigentümer.</p></div></div>
+                  <div class="definition-item"><span class="definition-number">3</span><div><strong>Abrechnungsspitze</strong><p>Hier noch nicht berechnet. Sie darf nicht mit beschlossenen Vorschüssen, tatsächlichen Zahlungen oder Zahlungsrückständen gleichgesetzt werden.</p></div></div>
+                  <div class="definition-item"><span class="definition-number">4</span><div><strong>Zahlungssituation</strong><p>Zeigt später tatsächliche Eingänge und separat offene fällige Beträge. Die Platzhalter sagen nichts über den realen Zahlungsstand aus.</p></div></div>
+                  <div class="definition-item"><span class="definition-number">5</span><div><strong>Vermögensbericht</strong><p>Bankbestand und rechnerische Rücklage werden getrennt betrachtet. Aus dieser Musteransicht ergibt sich kein festgestellter Bestand.</p></div></div>
+                </div>
+              </article>
+              <div class="notice" style="margin:0"><svg><use href="#i-shield"/></svg><div>Diese Ansicht ist ein visueller Entwurf. Sie enthält keine geprüfte Abrechnung und ersetzt keine fachliche oder rechtliche Prüfung.</div></div>
+            </div>
+          </div>
+          <div class="footer-note"><span>Einzelabrechnung Wohnung 1 · Musteransicht · sämtliche Geldwerte Platzhalter</span><span>Keine automatische Verteilung auf Miteigentümer</span></div>
+        </section>
+
+        <section class="view" id="view-documents" aria-labelledby="title-documents">
+          <div class="page-intro"><div><p class="eyebrow">WEG · Unterlagen</p><h1 id="title-documents">Teilungserklärung &amp; Verträge</h1><p class="subtitle">Grundlagen und Vereinbarungen der Gemeinschaft</p></div><button class="button" data-go="overview" data-nav-key="finances"><svg><use href="#i-arrow"/></svg>Zur WEG-Gesamtübersicht</button></div>
+          <div class="notice"><svg><use href="#i-info"/></svg><div><strong>Geplant · Noch nicht verfügbar:</strong> Dieser Bereich ist vorgemerkt. Es sind keine Dokumente hinterlegt und es gibt keine Dokumentenverwaltung.</div></div>
+          <article class="card card-pad"><h2>Grundlagen und Vereinbarungen</h2><p class="card-caption">Eine spätere Ansicht für Teilungserklärung, Nachträge und Verträge der Gemeinschaft.</p></article>
+        </section>
+
+        <section class="view" id="view-minutes" aria-labelledby="title-minutes">
+          <div class="page-intro"><div><p class="eyebrow">WEG · Versammlungen</p><h1 id="title-minutes">Protokolle und Beschlüsse</h1><p class="subtitle">Versammlungen, Entscheidungen und Dokumentation</p></div><button class="button" data-go="overview" data-nav-key="finances"><svg><use href="#i-arrow"/></svg>Zur WEG-Gesamtübersicht</button></div>
+          <div class="notice"><svg><use href="#i-info"/></svg><div><strong>Geplant · Noch nicht verfügbar:</strong> Dieser Bereich ist vorgemerkt. Es sind keine Protokolle oder Beschlüsse hinterlegt und es gibt keine Bearbeitungsfunktionen.</div></div>
+          <article class="card card-pad"><h2>Versammlungen und Entscheidungen</h2><p class="card-caption">Eine spätere Ansicht zur Dokumentation von Versammlungen und Beschlüssen der Gemeinschaft.</p></article>
+        </section>
+
+        <section class="view" id="view-budgets" aria-labelledby="title-budgets">
+          <div class="page-intro"><div><p class="eyebrow">WEG · Planung</p><h1 id="title-budgets">Wirtschaftspläne</h1><p class="subtitle">Planung der gemeinschaftlichen Einnahmen und Ausgaben</p></div><button class="button" data-go="overview" data-nav-key="finances"><svg><use href="#i-arrow"/></svg>Zur WEG-Gesamtübersicht</button></div>
+          <div class="notice"><svg><use href="#i-info"/></svg><div><strong>Geplant · Noch nicht verfügbar:</strong> Dieser Bereich ist vorgemerkt. Es sind keine Wirtschaftspläne hinterlegt und es gibt keine Planungs- oder Berechnungsfunktionen.</div></div>
+          <article class="card card-pad"><h2>Gemeinschaftliche Finanzplanung</h2><p class="card-caption">Eine spätere Ansicht für die Planung der Einnahmen und Ausgaben der WEG.</p></article>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const labels = { dashboard: "Dashboard", overview: "Detailübersicht WEG", "create-annual": "Jahresabrechnung – Übersicht und Erstellung", owner: "Eigentümerabrechnung", documents: "Teilungserklärung & Verträge", minutes: "Protokolle und Beschlüsse", budgets: "Wirtschaftspläne" };
+      const views = [...document.querySelectorAll(".view")];
+      const navButtons = [...document.querySelectorAll(".nav-button[data-view]")];
+      const navToggles = [...document.querySelectorAll(".nav-button[data-nav-toggle]")];
+      const mobileMenu = document.querySelector(".mobile-menu");
+      const sidebar = document.querySelector(".sidebar");
+      const closeMobileNav = () => {
+        sidebar.classList.remove("mobile-open");
+        document.body.classList.remove("nav-open");
+        mobileMenu.setAttribute("aria-expanded", "false");
+      };
+      const expandParents = (item) => {
+        let parent = item?.parentElement?.closest(".nav-group");
+        while (parent) {
+          const toggle = [...parent.children].find((child) => child.matches?.(".nav-button[data-nav-toggle]"));
+          if (toggle) toggle.setAttribute("aria-expanded", "true");
+          parent = parent.parentElement?.closest(".nav-group");
+        }
+      };
+      const show = (name, navItem = null, sectionId = "") => {
+        const targetView = document.getElementById(`view-${name}`);
+        if (!targetView) return;
+        views.forEach((view) => view.classList.toggle("active", view === targetView));
+        navButtons.forEach((button) => button.removeAttribute("aria-current"));
+        if (navItem) {
+          navItem.setAttribute("aria-current", "page");
+          expandParents(navItem);
+        }
+        document.getElementById("crumb-current").textContent = navItem?.dataset.breadcrumb || labels[name];
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (sectionId) window.setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+        closeMobileNav();
+      };
+      navToggles.forEach((button) => button.addEventListener("click", () => {
+        button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true"));
+      }));
+      navButtons.forEach((button) => button.addEventListener("click", () => show(button.dataset.view, button, button.dataset.section)));
+      document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => {
+        const key = button.dataset.navKey;
+        const navItem = key ? document.querySelector(`.nav-button[data-nav-key="${key}"]`) : null;
+        show(button.dataset.go, navItem, button.dataset.section);
+      }));
+      const annualYear = document.getElementById("annual-year");
+      const annualPeriodCopy = document.getElementById("annual-period-copy");
+      const annualYearHeading = document.getElementById("annual-year-heading");
+      const annualAuditButton = document.getElementById("run-annual-audit");
+      const annualAuditState = document.getElementById("annual-audit-state");
+      const annualAuditSummary = document.getElementById("annual-audit-summary");
+      const annualAuditResults = document.getElementById("annual-audit-results");
+      const updateAnnualPeriod = () => {
+        const year = Number(annualYear.value);
+        if (!Number.isInteger(year) || year < 1) {
+          annualPeriodCopy.textContent = "Bitte ein gültiges Kalenderjahr eingeben.";
+          annualYearHeading.textContent = "Abrechnungsjahr noch nicht gewählt";
+          return false;
+        }
+        annualPeriodCopy.textContent = `01.01.${year}–31.12.${year} · Kalenderjahr als Ausgangspunkt; ein abweichender WEG-Zeitraum ist noch nicht hinterlegt.`;
+        annualYearHeading.textContent = `Abrechnungsjahr ${year}`;
+        return true;
+      };
+      annualYear.addEventListener("input", () => {
+        updateAnnualPeriod();
+        annualAuditResults.replaceChildren();
+        annualAuditResults.hidden = true;
+        annualAuditState.textContent = "Noch nicht geprüft";
+        annualAuditSummary.textContent = "Die Prüfung für das geänderte Abrechnungsjahr wurde noch nicht ausgeführt. Es werden keine Werte ergänzt oder als null angenommen.";
+      });
+      annualAuditButton.addEventListener("click", () => {
+        if (!updateAnnualPeriod()) {
+          annualAuditState.textContent = "Eingabe prüfen";
+          annualAuditSummary.textContent = "Die Datenprüfung wurde nicht ausgeführt. Bitte ein gültiges ganzzahliges Kalenderjahr eingeben.";
+          annualAuditResults.hidden = true;
+          return;
+        }
+        const year = Number(annualYear.value);
+        const unitRows = [...document.querySelectorAll('#view-overview tr[id^="unit-row-"]')];
+        const reportedMea = unitRows.map((row) => {
+          const match = row.querySelector(".mea")?.textContent.match(/(\d+)\s*\/\s*1\.000/);
+          return match ? Number(match[1]) : NaN;
+        });
+        const meaSum = reportedMea.every(Number.isInteger) ? reportedMea.reduce((sum, mea) => sum + mea, 0) : null;
+        const dataChecks = [
+          { name: "Einnahmen und Ausgaben", status: "Fehlt", detail: `Für ${year} gibt es keine Buchungsdatenquelle. Historische Excel-Angaben sind nicht als Buchungen geladen oder abgestimmt.` },
+          { name: "Buchungsjahr und Kostenarten", status: "Fehlt", detail: "Buchungen sind nicht als Daten erfasst und können keinem Abrechnungsjahr oder einer Kostenart zugeordnet geprüft werden." },
+          { name: "Verteilungsschlüssel", status: "Fehlt", detail: "Schlüssel je Kostenart und Zeitraum sind fachlich noch offen und technisch nicht hinterlegt." },
+          { name: "MEA der Einheiten", status: unitRows.length === 4 && meaSum === 1000 ? "Zu prüfen" : "Fehlt", detail: meaSum === null ? "Die mitgeteilten MEA konnten nicht vollständig aus der Stammdatenansicht gelesen werden." : `${unitRows.length} mitgeteilte Einheiten ergeben ${meaSum.toLocaleString("de-DE")}/1.000 MEA. Die fiktiven Demo-MEA dienen ausschließlich der Präsentation.` },
+          { name: "Soll-Hausgeldzahlungen", status: "Fehlt", detail: "Für diese Demo sind keine Soll-Vorschüsse, Vereinbarungen oder Fälligkeiten hinterlegt." },
+          { name: "Tatsächliche Zahlungseingänge", status: "Fehlt", detail: "Es gibt keine erfassten Bankumsätze oder Zahlungseingänge für den gewählten Zeitraum." },
+          { name: "Teilzahlungen und Rückstände", status: "Fehlt", detail: "Mangels Zahlungs- und Fälligkeitsdaten können Teilzahlungen und offene Rückstände nicht geprüft werden." },
+          { name: "Bankbestand und Abstimmung", status: "Fehlt", detail: "Kontoauszüge, tatsächliche Kontostände und eine Bankabstimmung sind nicht als Daten vorhanden." },
+          { name: "Unzugeordnete oder widersprüchliche Buchungen", status: "Fehlt", detail: "Ohne Buchungs- und Zahlungsbestand kann dieser Prüfschritt nicht durchgeführt werden." },
+          { name: "Vermögensinformationen", status: "Fehlt", detail: "Bestände, Forderungen, Verbindlichkeiten und Rücklagenbewegungen sind nicht belastbar erfasst." }
+        ];
+        annualAuditResults.replaceChildren();
+        dataChecks.forEach((check) => {
+          const row = document.createElement("div");
+          row.className = "annual-audit-row";
+          const name = document.createElement("strong");
+          name.className = "annual-audit-name";
+          name.textContent = check.name;
+          const detail = document.createElement("span");
+          detail.className = "annual-audit-detail";
+          detail.textContent = check.detail;
+          const status = document.createElement("span");
+          status.className = "annual-audit-status";
+          status.textContent = check.status;
+          row.append(name, detail, status);
+          annualAuditResults.append(row);
+        });
+        const missing = dataChecks.filter((check) => check.status === "Fehlt").length;
+        const review = dataChecks.filter((check) => check.status === "Zu prüfen").length;
+        annualAuditState.textContent = "Abrechnung blockiert";
+        annualAuditSummary.textContent = `Datenprüfung für ${year}: Abrechnung blockiert. ${missing} Voraussetzungen fehlen; ${review} Sachverhalt(e) müssen geprüft werden. Der Prototyp besitzt keine persistente Finanzdatenquelle. Es wurden keine fehlenden Beträge als null angenommen.`;
+        annualAuditResults.hidden = false;
+      });
+      updateAnnualPeriod();
+      mobileMenu.addEventListener("click", () => {
+        const open = sidebar.classList.toggle("mobile-open");
+        document.body.classList.toggle("nav-open", open);
+        mobileMenu.setAttribute("aria-expanded", String(open));
+      });
+      document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMobileNav(); });
+    })();
+  </script>
+</body>
+</html>
